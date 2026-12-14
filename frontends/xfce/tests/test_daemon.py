@@ -195,28 +195,31 @@ class TestDaemonEventToLine:
 @pytest.fixture
 def recipe_backend(monkeypatch):
     monkeypatch.delenv(core.BACKEND_ENV, raising=False)
+    monkeypatch.delenv("BOOTC_INSTALLER_BACKEND", raising=False)
     core.set_backend("recipe")
     yield
     monkeypatch.delenv(core.BACKEND_ENV, raising=False)
+    monkeypatch.delenv("BOOTC_INSTALLER_BACKEND", raising=False)
     core.set_backend("recipe")
     core.reset_daemon()
 
 
 class TestBackend:
-    def test_default_is_recipe(self, recipe_backend):
-        assert core.backend() == "recipe"
+    def test_default_is_legacy(self, recipe_backend):
+        assert core.backend() == "legacy"
 
-    def test_unknown_backend_fails(self, recipe_backend, monkeypatch):
+    def test_set_backend_unknown_fails(self, recipe_backend):
         with pytest.raises(ValueError):
             core.set_backend("varlink")
+
+    def test_env_unknown_abstains_to_flag(self, recipe_backend, monkeypatch):
         monkeypatch.setenv(core.BACKEND_ENV, "varlink")
-        with pytest.raises(ValueError):
-            core.backend()
+        assert core.backend() == "legacy"
 
     def test_env_wins_over_flag(self, recipe_backend, monkeypatch):
         core.set_backend("daemon")
         monkeypatch.setenv(core.BACKEND_ENV, "recipe")
-        assert core.backend() == "recipe"
+        assert core.backend() == "legacy"
 
     def test_daemon_backend_needs_no_plan_or_source(self, recipe_backend,
                                                     monkeypatch):
@@ -224,6 +227,35 @@ class TestBackend:
         monkeypatch.setattr(core, "request_plan", _REAL_REQUEST_PLAN)
         assert core.request_plan({}) == (None, "fishermand has no install plan")
         assert core.probe_source([]) is None
+
+
+# ─── shared backend contract (shared/backend/cases.json) ───────────────────
+
+@pytest.fixture
+def contract_cases():
+    import json
+    path = os.path.join(os.path.dirname(__file__), "..", "..", "..",
+                        "shared", "backend", "cases.json")
+    return json.load(open(path))
+
+
+class TestBackendContract:
+    def test_cases(self, contract_cases):
+        saved = core._BACKEND_ARG["name"]
+        core._BACKEND_ARG["name"] = None
+        try:
+            for case in contract_cases["cases"]:
+                got = core.backend(env=dict(case.get("env", {})),
+                                   socket_is_socket=case.get("socket_is_socket", False))
+                assert got == case["expect"], case["name"]
+        finally:
+            core._BACKEND_ARG["name"] = saved
+
+    def test_socket_cases(self, contract_cases):
+        for case in contract_cases["socket_cases"]:
+            got = daemon.resolve_sockets(env=dict(case.get("env", {})),
+                                         sibling_exists=case.get("sibling_exists", False))
+            assert got == case["expect"], case["name"]
 
 
 class TestParseBackend:

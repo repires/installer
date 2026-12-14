@@ -101,6 +101,18 @@ The image catalog lives in [`fisherman/data/images.json`](https://github.com/tun
 | `bootc_installer/` | Python | GTK4/Adwaita GUI; collects user choices, writes recipe JSON, drives fisherman |
 
 See [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md) for deeper architecture documentation.
+## Backend Contract
+
+The installer backend follows a daemon vs legacy selection contract defined in
+shared/backend/README.md and implemented by frontends (KDE, Niri, COSMIC, XFCE).
+Selection is determined by environment variables and socket path probes:
+
+1. Explicit tier: TUNA_INSTALLER_BACKEND or BOOTC_INSTALLER_BACKEND values
+2. Capturing tier: TUNA_CAPTURE_DIR presence indicates legacy
+3. Fishermand flag: TUNA_USE_FISHERMAND=1 indicates daemon
+4. Auto tier: daemon if socket path is UNIX socket, else legacy
+
+Frontends must implement identical selection logic and test against cases.json.
 
 ## Code style
 

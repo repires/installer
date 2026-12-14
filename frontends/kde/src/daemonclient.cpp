@@ -7,6 +7,7 @@
 #include <QLocalSocket>
 #include <QRegularExpression>
 #include <QTimer>
+#include <initializer_list>
 
 namespace fishermand
 {
@@ -20,26 +21,59 @@ namespace
 
 Backend backend()
 {
-    // The one switch of the four native frontends: `daemon` and `legacy`
-    // force a path. Anything else is `auto`: the daemon when its socket is
-    // there, the recipe CLI otherwise. `recipe` is the old word for legacy.
-    const QString mode = qEnvironmentVariable("TUNA_INSTALLER_BACKEND").trimmed().toLower();
-    if (mode == QLatin1String("daemon"))
-        return Backend::Daemon;
-    if (mode == QLatin1String("legacy") || mode == QLatin1String("recipe"))
+    // Shared backend contract (shared/backend/resolver.py), first decisive
+    // tier wins: 1 explicit (presence of the first alias, even empty or
+    // unknown/"auto", abstains and blocks the other alias), 2 capturing ->
+    // legacy, 3 TUNA_USE_FISHERMAND=1 -> daemon, 4 auto: daemon iff the
+    // Fisherman socket path is a UNIX socket.
+    static const char *const vars[] = {"TUNA_INSTALLER_BACKEND", "BOOTC_INSTALLER_BACKEND"};
+    for (const char *var : vars) {
+        if (!qEnvironmentVariableIsSet(var))
+            continue;
+        const QString v = qEnvironmentVariable(var).trimmed().toLower();
+        if (v == QLatin1String("daemon"))
+            return Backend::Daemon;
+        if (v == QLatin1String("legacy") || v == QLatin1String("recipe"))
+            return Backend::Recipe;
+        break; // present but abstains: tier consumed (resolver.py)
+    }
+    if (qEnvironmentVariableIsSet("TUNA_CAPTURE_DIR"))
         return Backend::Recipe;
-    const QFileInfo socket(socketPath());
-    return socket.exists() && !socket.isDir() ? Backend::Daemon : Backend::Recipe;
+    if (qEnvironmentVariable("TUNA_USE_FISHERMAND") == QLatin1String("1"))
+        return Backend::Daemon;
+    return QFileInfo(socketPath()).isSocket() ? Backend::Daemon : Backend::Recipe;
 }
+
+namespace
+{
+// First non-empty env value among `names` (resolver.py `_first_nonempty`).
+QString firstNonEmptyEnv(std::initializer_list<const char *> names)
+{
+    for (const char *name : names) {
+        const QString v = qEnvironmentVariable(name);
+        if (!v.isEmpty())
+            return v;
+    }
+    return {};
+}
+
+QString joinDir(const QString &dir, const QString &name)
+{
+    QString d = dir;
+    while (d.endsWith(QLatin1Char('/')))
+        d.chop(1);
+    return d + QLatin1Char('/') + name;
+}
+} // namespace
 
 QString socketPath()
 {
-    const QString env = qEnvironmentVariable("TUNA_FISHERMAN_SOCKET");
-    if (!env.isEmpty())
-        return env;
-    const QString dir = qEnvironmentVariable("FISHERMAND_SOCKET_DIR");
+    const QString single = firstNonEmptyEnv({"TUNA_FISHERMAN_SOCKET", "TUNA_FISHERMAND_SOCKET"});
+    if (!single.isEmpty())
+        return single;
+    const QString dir = firstNonEmptyEnv({"FISHERMAND_SOCKET_DIR", "FISHERMAN_SOCKET_DIR"});
     if (!dir.isEmpty())
-        return dir + QStringLiteral("/io.tunaos.Fisherman");
+        return joinDir(dir, QStringLiteral("io.tunaos.Fisherman"));
     return QStringLiteral("/run/fisherman/io.tunaos.Fisherman");
 }
 
@@ -47,18 +81,19 @@ QString socketPath(const QString &interface)
 {
     if (interface == QLatin1String("io.tunaos.Fisherman"))
         return socketPath();
-    const QString dir = qEnvironmentVariable("FISHERMAND_SOCKET_DIR");
-    if (!dir.isEmpty())
-        return dir + QLatin1Char('/') + interface;
-    // `fishermand --socket-dir` puts the four sockets side by side under
-    // their interface names. When the Fisherman socket was moved and such a
-    // sibling is there, use it. A lone moved socket (the mock serves every
-    // interface on each) answers for all of them.
-    const QString env = qEnvironmentVariable("TUNA_FISHERMAN_SOCKET");
-    if (!env.isEmpty()) {
-        const QString sibling = QFileInfo(env).absolutePath() + QLatin1Char('/') + interface;
-        return QFileInfo::exists(sibling) ? sibling : env;
+    const QString single = firstNonEmptyEnv({"TUNA_FISHERMAN_SOCKET", "TUNA_FISHERMAND_SOCKET"});
+    if (!single.isEmpty()) {
+        // `fishermand --socket-dir` puts the four sockets side by side under
+        // their interface names. When the Fisherman socket was moved and such a
+        // sibling is there, use it. A lone moved socket (the mock serves every
+        // interface on each) answers for all of them.
+        const int slash = single.lastIndexOf(QLatin1Char('/'));
+        const QString sibling = slash >= 0 ? joinDir(single.left(slash), interface) : interface;
+        return QFileInfo::exists(sibling) ? sibling : single;
     }
+    const QString dir = firstNonEmptyEnv({"FISHERMAND_SOCKET_DIR", "FISHERMAN_SOCKET_DIR"});
+    if (!dir.isEmpty())
+        return joinDir(dir, interface);
     return QStringLiteral("/run/systemd/") + interface;
 }
 

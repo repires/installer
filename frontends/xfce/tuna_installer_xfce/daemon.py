@@ -37,9 +37,57 @@ SOCKET_FILES = {
     "cryptenroll": "io.systemd.CryptEnroll",
     "shutdown": "io.systemd.Shutdown",
 }
-
 SOCKET_DIR_ENV = "FISHERMAND_SOCKET_DIR"
+_SOCKET_DIR_ALIAS_ENV = "FISHERMAN_SOCKET_DIR"
+_SINGLE_SOCKET_ENVS = ("TUNA_FISHERMAN_SOCKET", "TUNA_FISHERMAND_SOCKET")
 
+
+def _first_nonempty(env, names):
+    for name in names:
+        value = env.get(name)
+        if value:
+            return value
+    return None
+
+
+def resolve_sockets(socket_dir=None, *, env=None, sibling_exists=None,
+                    **overrides):
+    """Return {short name: socket path} for every interface fishermand
+    serves. Explicit overrides win (unknown keys raise ValueError). A
+    single-socket env ($TUNA_FISHERMAN_SOCKET, else
+    $TUNA_FISHERMAND_SOCKET; empty counts as absent) serves the main
+    interface directly and every other interface from a sibling file
+    when one exists, else the same socket. Otherwise the directory
+    tier ($FISHERMAN_SOCKET_DIR, else $FISHERMAN_SOCKET_DIR; first
+    non-empty wins) or the socket_dir argument joins each interface's
+    basename, and unset interfaces fall back to DEFAULT_SOCKETS."""
+    unknown = set(overrides) - set(SOCKET_FILES)
+    if unknown:
+        raise ValueError(f"unknown socket name(s): {', '.join(sorted(unknown))}")
+    if env is None:
+        env = os.environ
+    if sibling_exists is None:
+        sibling_exists = os.path.exists
+    elif isinstance(sibling_exists, bool):
+        sibling_exists = lambda _path, _e=sibling_exists: _e
+    single = _first_nonempty(env, _SINGLE_SOCKET_ENVS)
+    base_dir = socket_dir or _first_nonempty(
+        env, (SOCKET_DIR_ENV, _SOCKET_DIR_ALIAS_ENV))
+    sockets = {}
+    for name, filename in SOCKET_FILES.items():
+        if name in overrides:
+            sockets[name] = overrides[name]
+        elif single:
+            if name == "fisherman":
+                sockets[name] = single
+            else:
+                sibling = os.path.join(os.path.dirname(single), filename)
+                sockets[name] = sibling if sibling_exists(sibling) else single
+        elif base_dir:
+            sockets[name] = os.path.join(base_dir, filename)
+        else:
+            sockets[name] = DEFAULT_SOCKETS[name]
+    return sockets
 
 def _client_dir():
     """Where varlink_client.py and sizes.py live: the shared client sources
@@ -55,21 +103,6 @@ def _client_dir():
         return flatpak
     return checkout
 
-
-def _load_client():
-    directory = _client_dir()
-    if directory not in sys.path:
-        sys.path.insert(0, directory)
-    import varlink_client
-    return varlink_client
-
-def resolve_sockets(socket_dir=None, **overrides):
-    """The four socket paths: explicit keywords win, then `socket_dir` (or
-    `$FISHERMAND_SOCKET_DIR`), then the defaults. Unknown keywords fail."""
-    unknown = set(overrides) - set(DEFAULT_SOCKETS)
-    if unknown:
-        raise ValueError(f"unknown sockets: {sorted(unknown)}")
-    base = socket_dir or os.environ.get(SOCKET_DIR_ENV)
     sockets = dict(DEFAULT_SOCKETS)
     if base:
         for name in sockets:

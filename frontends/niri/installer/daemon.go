@@ -34,31 +34,104 @@ const defaultDaemonSocket = "/run/fisherman/io.tunaos.Fisherman"
 // daemonEnvBackend selects the path: "daemon", "legacy", or unset ("auto").
 const daemonEnvBackend = "TUNA_INSTALLER_BACKEND"
 
+// daemonEnvBackendBootc is the alias for daemonEnvBackend (BOOTC_INSTALLER_BACKEND).
+const daemonEnvBackendBootc = "BOOTC_INSTALLER_BACKEND"
+
+// daemonEnvCaptureDir forces legacy backend when present (capturing mode).
+const daemonEnvCaptureDir = "TUNA_CAPTURE_DIR"
+
+// daemonEnvFishermandFlag forces daemon backend when set to "1".
+const daemonEnvFishermandFlag = "TUNA_USE_FISHERMAND"
+
 // daemonEnvSocket overrides the socket path (tests, live media layout).
 const daemonEnvSocket = "TUNA_FISHERMAN_SOCKET"
 
+// daemonEnvSocketAlias is the alias for daemonEnvSocket (TUNA_FISHERMAND_SOCKET).
+const daemonEnvSocketAlias = "TUNA_FISHERMAND_SOCKET"
+
+// daemonEnvSocketDir overrides the socket directory.
+const daemonEnvSocketDir = "FISHERMAND_SOCKET_DIR"
+
+// daemonEnvSocketDirAlias is the alias for daemonEnvSocketDir (FISHERMAN_SOCKET_DIR).
+const daemonEnvSocketDirAlias = "FISHERMAN_SOCKET_DIR"
+
 const daemonDialTimeout = 10 * time.Second
 
+func firstNonEmptyEnv(names ...string) string {
+	for _, name := range names {
+		if v := os.Getenv(name); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
 func daemonSocketPath() string {
-	if p := os.Getenv(daemonEnvSocket); p != "" {
+	if p := firstNonEmptyEnv(daemonEnvSocket, daemonEnvSocketAlias); p != "" {
 		return p
+	}
+	if dir := firstNonEmptyEnv(daemonEnvSocketDir, daemonEnvSocketDirAlias); dir != "" {
+		return dir + "/io.tunaos.Fisherman"
 	}
 	return defaultDaemonSocket
 }
 
-// backendMode reports "daemon" or "legacy".
-func backendMode() string {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv(daemonEnvBackend))) {
-	case "daemon":
-		return "daemon"
-	case "legacy":
-		return "legacy"
-	default:
-		if st, err := os.Stat(daemonSocketPath()); err == nil && !st.IsDir() {
-			return "daemon"
+func daemonSocketPathForInterface(iface string) string {
+	if iface == "io.tunaos.Fisherman" {
+		return daemonSocketPath()
+	}
+	if single := firstNonEmptyEnv(daemonEnvSocket, daemonEnvSocketAlias); single != "" {
+		dir := ""
+		for i := len(single) - 1; i >= 0; i-- {
+			if single[i] == '/' {
+				dir = single[:i]
+				break
+			}
 		}
+		sibling := iface
+		if dir != "" {
+			sibling = dir + "/" + iface
+		}
+		if _, err := os.Stat(sibling); err == nil {
+			return sibling
+		}
+		return single
+	}
+	if dir := firstNonEmptyEnv(daemonEnvSocketDir, daemonEnvSocketDirAlias); dir != "" {
+		return dir + "/" + iface
+	}
+	return "/run/systemd/" + iface
+}
+
+// backendMode reports "daemon" or "legacy".
+// Implements shared/backend/resolver.py contract:
+//  1. Explicit: TUNA_INSTALLER_BACKEND → BOOTC_INSTALLER_BACKEND (presence counts, empty/unknown abstains+blocks)
+//  2. Capturing: TUNA_CAPTURE_DIR present → legacy
+//  3. Fishermand flag: TUNA_USE_FISHERMAND == "1" → daemon
+//  4. Auto: daemon iff socket is a UNIX socket
+func backendMode() string {
+	for _, varName := range []string{daemonEnvBackend, daemonEnvBackendBootc} {
+		if val, present := os.LookupEnv(varName); present {
+			v := strings.ToLower(strings.TrimSpace(val))
+			if v == "daemon" {
+				return "daemon"
+			}
+			if v == "legacy" || v == "recipe" {
+				return "legacy"
+			}
+			break // abstains and blocks other alias
+		}
+	}
+	if _, present := os.LookupEnv(daemonEnvCaptureDir); present {
 		return "legacy"
 	}
+	if os.Getenv(daemonEnvFishermandFlag) == "1" {
+		return "daemon"
+	}
+	if fi, err := os.Stat(daemonSocketPath()); err == nil && fi.Mode()&os.ModeSocket != 0 {
+		return "daemon"
+	}
+	return "legacy"
 }
 
 func useDaemon() bool { return backendMode() == "daemon" }

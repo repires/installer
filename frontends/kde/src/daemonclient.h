@@ -28,10 +28,11 @@ namespace fishermand
 
 // Which backend the frontend talks to. Recipe keeps the `fisherman -`
 // subprocess with the recipe on stdin; Daemon talks to fishermand over
-// Varlink. TUNA_INSTALLER_BACKEND selects it, the same switch as the Niri,
-// XFCE and COSMIC frontends: `daemon`, `legacy`, or `auto` (the default:
-// the daemon when its socket is there). Read once per call so tests can
-// flip it.
+// Shared backend contract (shared/backend/resolver.py), the same switch as
+// the Niri, XFCE and COSMIC frontends: explicit TUNA_INSTALLER_BACKEND
+// (then BOOTC_INSTALLER_BACKEND), capturing, TUNA_USE_FISHERMAND=1, else
+// auto (daemon iff the socket is a UNIX socket). Read once per call so
+// tests can flip it.
 enum class Backend { Recipe, Daemon };
 Backend backend();
 
