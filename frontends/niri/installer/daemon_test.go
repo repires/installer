@@ -66,12 +66,12 @@ func TestBackendContractCases(t *testing.T) {
 	}
 	var fixture struct {
 		Cases []struct {
-			Name          string            `json:"name"`
-			Env           map[string]string `json:"env"`
-			SocketIsSock  *bool             `json:"socket_is_socket"`
-			SocketExists  *bool             `json:"socket_exists"`
-			SocketIsDir   *bool             `json:"socket_is_dir"`
-			Expect        string            `json:"expect"`
+			Name         string            `json:"name"`
+			Env          map[string]string `json:"env"`
+			SocketIsSock *bool             `json:"socket_is_socket"`
+			SocketExists *bool             `json:"socket_exists"`
+			SocketIsDir  *bool             `json:"socket_is_dir"`
+			Expect       string            `json:"expect"`
 		} `json:"cases"`
 	}
 	if err := json.Unmarshal(data, &fixture); err != nil {
@@ -131,11 +131,11 @@ func TestSocketContractCases(t *testing.T) {
 	}
 	var fixture struct {
 		SocketCases []struct {
-			Name           string            `json:"name"`
-			Interface      string            `json:"interface"`
-			Env            map[string]string `json:"env"`
-			SiblingExists  *bool             `json:"sibling_exists"`
-			Expect         string            `json:"expect"`
+			Name          string            `json:"name"`
+			Interface     string            `json:"interface"`
+			Env           map[string]string `json:"env"`
+			SiblingExists *bool             `json:"sibling_exists"`
+			Expect        string            `json:"expect"`
 		} `json:"socket_cases"`
 	}
 	if err := json.Unmarshal(data, &fixture); err != nil {
