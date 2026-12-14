@@ -21,14 +21,14 @@ against the frames. An advisory report is not a pass.
 | ⚪ | The `screen_exemptions` of the frontend exempt the screen. |
 | ⏳ | No capture is on record. |
 
-| Screen | GNOME | KDE Plasma | COSMIC | Niri | XFCE |
-|---|---|---|---|---|---|
-| `welcome` (required) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `disk` (required) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `encryption` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `summary` (required) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `install` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `done` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Screen | GNOME | KDE Plasma | COSMIC | Niri | XFCE | Pantheon |
+|---|---|---|---|---|---|---|
+| `welcome` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
+| `disk` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
+| `encryption` | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
+| `summary` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
+| `install` | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
+| `done` | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
 
 | Frontend | Pages | Rendered | Transitions | Report | Harness |
 |---|---|---|---|---|---|
@@ -37,6 +37,7 @@ against the frames. An advisory report is not a pass.
 | COSMIC | 39 | 39 | 38 | strict, passed | src/capture.rs (libcosmic on lavapipe under Xvfb) |
 | Niri | 21 | 21 | 20 | strict, passed | tests/gui/capture-screens.py (QML via PyQt6, offscreen) |
 | XFCE | 20 | 20 | 19 | strict, passed | tests/gui/capture-screens.py (GTK3 under Xvfb) |
+| Pantheon | 0 | – | – | pending | – |
 
 ## GNOME
 
@@ -197,4 +198,10 @@ GTK3 / PyGObject. Source: `frontends/xfce/`.
 | <img src="xfce/18-done.png" width="360"> | **done**  <br><sub>TunaOS is installed Remove the installation media and restart the computer. The new system has not started yet, so nothing has checked it. T</sub> |
 | <img src="xfce/19-recovery.png" width="360"> | **recovery**  <br><sub>Save your recovery key If your disk fails to unlock automatically, you will need this recovery key to access your data. Save it somewhere sa</sub> |
 | <img src="xfce/20-cancelled.png" width="360"> | **cancelled**  <br><sub>Installation cancelled You stopped the installation. The target disk holds an incomplete system: start the installer again to use it. Full l</sub> |
+
+## Pantheon
+
+GTK4 / Granite 7 (Python). Source: `frontends/pantheon/`.
+
+_No capture on record yet._
 
