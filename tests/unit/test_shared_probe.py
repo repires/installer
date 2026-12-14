@@ -395,6 +395,20 @@ class TestFishermanPin(unittest.TestCase):
                 self.assertNotIn("fisherman", [m.get("name") for m in modules
                                                if isinstance(m, dict)])
 
+    def test_no_second_fisherman_checkout(self):
+        """Daemon-path workflows build fishermand from the submodule pin,
+        never a second tuna-os/fisherman checkout at its own ref (#525)."""
+        workflows = sorted(glob.glob(
+            os.path.join(REPO, ".github", "workflows", "*.yml")))
+        self.assertTrue(workflows, "no workflows found to scan")
+        for path in workflows:
+            with open(path, encoding="utf-8") as f:
+                self.assertNotIn(
+                    "repository: tuna-os/fisherman", f.read(),
+                    "%s checks out tuna-os/fisherman a second time; "
+                    "build from fisherman/fisherman instead"
+                    % os.path.basename(path))
+
     def test_the_submodule_has_what_the_module_installs(self):
         root = os.path.join(REPO, "fisherman")
         if not os.path.isfile(os.path.join(root, "fisherman", "go.mod")):

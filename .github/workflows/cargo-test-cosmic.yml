@@ -29,6 +29,8 @@ on:
       - "frontends/cosmic/flatpak/org.tunaos.InstallerCosmic.json"
       - "shared/**"
       - ".github/workflows/cargo-test-cosmic.yml"
+      - "fisherman/fisherman/cmd/fishermand/**"
+      - "fisherman/fisherman/internal/varlink*/**"
   pull_request:
     paths:
       - "frontends/cosmic/src/**"
@@ -38,6 +40,8 @@ on:
       - "frontends/cosmic/flatpak/org.tunaos.InstallerCosmic.json"
       - "shared/**"
       - ".github/workflows/cargo-test-cosmic.yml"
+      - "fisherman/fisherman/cmd/fishermand/**"
+      - "fisherman/fisherman/internal/varlink*/**"
   merge_group:
   workflow_dispatch:
 
@@ -73,22 +77,14 @@ jobs:
             libfontconfig-dev libfreetype-dev \
             libinput-dev libudev-dev libgbm-dev libegl1-mesa-dev libssl-dev
 
-      - name: check out the installer daemon
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: tuna-os/fisherman
-          ref: 2fc33965f294b4ceb3462c3b3877b1938ae77c5d
-          path: fishermand-src
-          persist-credentials: false
-
       - uses: actions/setup-go@v7.0.0
         with:
-          go-version-file: fishermand-src/fisherman/go.mod
+          go-version-file: fisherman/fisherman/go.mod
           # No go.sum: the daemon is standard-library only.
           cache: false
 
       - name: build the mock daemon
-        working-directory: fishermand-src/fisherman
+        working-directory: fisherman/fisherman
         run: |
           CGO_ENABLED=0 go build -o "$RUNNER_TEMP/fishermand" ./cmd/fishermand
           "$RUNNER_TEMP/fishermand" --list-scenarios

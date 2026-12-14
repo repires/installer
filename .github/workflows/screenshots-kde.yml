@@ -25,6 +25,8 @@ on:
       - "shared/**"
       - ".github/actions/push-to-dev/**"
       - ".github/workflows/screenshots-kde.yml"
+      - "fisherman/fisherman/cmd/fishermand/**"
+      - "fisherman/fisherman/internal/varlink*/**"
   pull_request:
     paths:
       - "frontends/kde/src/**"
@@ -36,6 +38,8 @@ on:
       - "shared/**"
       - ".github/actions/push-to-dev/**"
       - ".github/workflows/screenshots-kde.yml"
+      - "fisherman/fisherman/cmd/fishermand/**"
+      - "fisherman/fisherman/internal/varlink*/**"
   workflow_dispatch:
 
 permissions:
@@ -79,25 +83,15 @@ jobs:
       - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] the push-to-dev step later commits and pushes from this checkout
         with:
           fetch-depth: 0
+          submodules: recursive
 
-      # The mock daemon that tuna-installer-daemon-tests and
-      # tuna-installer-walk start: fishermand of tuna-os/fisherman at one
-      # reviewed commit. It has no dependency outside the Go standard
-      # library, so the build needs no network. The source goes away after
-      # the build: the push-to-dev step commits from this workspace.
-      - uses: actions/checkout@v7.0.1
-        with:
-          repository: tuna-os/fisherman
-          ref: 2fc33965f294b4ceb3462c3b3877b1938ae77c5d
-          path: .fishermand-src
-          persist-credentials: false
-
+      # Build the mock daemon from the already-checked-out fisherman submodule,
+      # so the daemon path runs the same single pin as the frontends.
       - name: build the mock fishermand
-        working-directory: .fishermand-src/fisherman
+        working-directory: fisherman/fisherman
         run: |
           CGO_ENABLED=0 go build -o /usr/local/bin/fishermand ./cmd/fishermand
           /usr/local/bin/fishermand --list-scenarios
-          cd "$GITHUB_WORKSPACE" && rm -rf .fishermand-src
           mkdir -p /tmp/runtime-tests && chmod 700 /tmp/runtime-tests
 
       # Before the BUILD, not before the capture, so a build failure uploads
