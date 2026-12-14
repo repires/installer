@@ -23,12 +23,12 @@ against the frames. An advisory report is not a pass.
 
 | Screen | GNOME | KDE Plasma | COSMIC | Niri | XFCE | Pantheon |
 |---|---|---|---|---|---|---|
-| `welcome` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
-| `disk` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
-| `encryption` | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
-| `summary` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
-| `install` | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
-| `done` | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ |
+| `welcome` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `disk` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `encryption` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `summary` (required) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `install` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `done` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 | Frontend | Pages | Rendered | Transitions | Report | Harness |
 |---|---|---|---|---|---|
@@ -37,7 +37,7 @@ against the frames. An advisory report is not a pass.
 | COSMIC | 39 | 39 | 38 | strict, passed | src/capture.rs (libcosmic on lavapipe under Xvfb) |
 | Niri | 21 | 21 | 20 | strict, passed | tests/gui/capture-screens.py (QML via PyQt6, offscreen) |
 | XFCE | 20 | 20 | 19 | strict, passed | tests/gui/capture-screens.py (GTK3 under Xvfb) |
-| Pantheon | 0 | – | – | pending | – |
+| Pantheon | 20 | 20 | 19 | strict, passed | tests/gui/capture-screens.py (GTK4 + Granite under Xvfb) |
 
 ## GNOME
 
@@ -203,5 +203,28 @@ GTK3 / PyGObject. Source: `frontends/xfce/`.
 
 GTK4 / Granite 7 (Python). Source: `frontends/pantheon/`.
 
-_No capture on record yet._
+<p align="center"><img src="pantheon/walkthrough.gif" alt="Pantheon installer walkthrough" width="640"></p>
+
+| | |
+|---|---|
+| <img src="pantheon/01-welcome.png" width="360"> | **welcome**  <br><sub>Welcome to TunaOS This assistant installs TunaOS on this computer. You&amp;apos;ll choose what to install and where; nothing is written to any d</sub> |
+| <img src="pantheon/02-language.png" width="360"> | **language**  <br><sub>Language Language Search languages Keep the image's setting English (US)</sub> |
+| <img src="pantheon/03-keyboard.png" width="360"> | **keyboard**  <br><sub>Keyboard layout Keyboard layout Search keyboards Dari Albanian Armenian Arabic German (Austria) English (Australia) Azerbaijani Bosnian Bang</sub> |
+| <img src="pantheon/04-timezone.png" width="360"> | **timezone**  <br><sub>Time zone Time zone Search time zones Abidjan (Africa) Accra (Africa) Acre (Brazil) ACT (Australia) Adak (America) Addis Ababa (Africa) Adel</sub> |
+| <img src="pantheon/05-network.png" width="360"> | **network**  <br><sub>Network Network Network settings Network settings Recheck Recheck</sub> |
+| <img src="pantheon/06-prerelease.png" width="360"> | **prerelease**  <br><sub>Disclaimer Disclaimer This is pre-release software. It may break, and it may lose data. Do not install it on a computer that matters.</sub> |
+| <img src="pantheon/07-eula.png" width="360"> | **eula**  <br><sub>Terms of use Terms of use The terms could not be loaded. Power off Power off</sub> |
+| <img src="pantheon/08-source.png" width="360"> | **source**  <br><sub>What do you want to install? What do you want to install? Search images Capture Desktop › Beta Capture Desktop › Beta ghcr.io/example/os:bet</sub> |
+| <img src="pantheon/09-rst.png" width="360"> | **rst**  <br><sub>Intel RST Intel RST This computer uses Intel RST (RAID mode), which can hide disks. If the disk that you want is not in the list of the next</sub> |
+| <img src="pantheon/10-destination.png" width="360"> | **destination**  <br><sub>Where should TunaOS be installed? Where should TunaOS be installed? Samsung SSD 870 EVO 500GB /dev/sda 465.8 GiB SATA Samsung SSD 870 EVO 50</sub> |
+| <img src="pantheon/11-wipe.png" width="360"> | **wipe**  <br><sub>Existing data found Existing data found Samsung SSD 870 EVO 500GB holds a partitioned disk. Keep it and install into the free space, or eras</sub> |
+| <img src="pantheon/12-setup.png" width="360"> | **setup**  <br><sub>Disk encryption Disk encryption No encryption No encryption Anyone with the disk can read your files. Passphrase Passphrase You'll type it a</sub> |
+| <img src="pantheon/13-identity.png" width="360"> | **identity**  <br><sub>Name this computer Name this computer Hostname Your account Your account Username Full name Password Confirm password</sub> |
+| <img src="pantheon/14-confirm.png" width="360"> | **confirm**  <br><sub>Confirm installation Confirm installation Everything on /dev/sda will be erased. This cannot be undone. Target disk: /dev/sda Filesystem: bt</sub> |
+| <img src="pantheon/15-progress.png" width="360"> | **progress**  <br><sub>Installing TunaOS… Installing TunaOS… 36 % Do not power off the computer. [1/8] Partitioning disk [2/8] Formatting EFI partition [3/8] Forma</sub> |
+| <img src="pantheon/16-recovery.png" width="360"> | **recovery**  <br><sub>Save your recovery key Save your recovery key If your disk fails to unlock automatically, you will need this recovery key to access your dat</sub> |
+| <img src="pantheon/17-handoff.png" width="360"> | **handoff**  <br><sub>Handoff Handoff The system is installed. Continuing restarts the computer into it; remove the install media when asked. Not now Not now Cont</sub> |
+| <img src="pantheon/18-done.png" width="360"> | **done**  <br><sub>TunaOS is installed TunaOS is installed Remove the installation media and restart the computer. The new system has not started yet, so nothi</sub> |
+| <img src="pantheon/19-recovery.png" width="360"> | **recovery**  <br><sub>Save your recovery key Save your recovery key If your disk fails to unlock automatically, you will need this recovery key to access your dat</sub> |
+| <img src="pantheon/20-cancelled.png" width="360"> | **cancelled**  <br><sub>Installation cancelled Installation cancelled You stopped the installation. The target disk holds an incomplete system: start the installer</sub> |
 
