@@ -27,11 +27,14 @@ TunaComponents.SetupModule {
             Layout.fillWidth: true
 
             BusyIndicator {
-                // Only until fisherman says something. Once the protocol is
-                // flowing the bar below carries the state, and a spinner
-                // beside a moving bar says nothing the bar does not.
+                // Only while no percentage is known. The opening steps
+                // carry weight 0 (installercontroller.h), so the fraction
+                // stays 0 into "Step 2 of 9" (#515): a determinate empty
+                // bar then reads as stalled. Once the fraction moves, the
+                // bar carries the state and a spinner beside a moving bar
+                // says nothing the bar does not.
                 running: !InstallerController.installFinished
-                    && InstallerController.installStep === 0
+                    && InstallerController.installFraction === 0
                 visible: running
                 implicitWidth: Kirigami.Units.iconSizes.medium
                 implicitHeight: Kirigami.Units.iconSizes.medium
@@ -111,9 +114,11 @@ TunaComponents.SetupModule {
                 objectName: "installProgressBar"
                 Accessible.name: qsTr("Installation progress")
 
-                // Indeterminate only before the first event arrives, so the
-                // step never looks stalled while fisherman starts up.
-                indeterminate: InstallerController.installStep === 0
+                // Indeterminate while no percentage is known (before the
+                // first event, and through the weight-0 opening steps,
+                // #515), so the step never looks stalled while fisherman
+                // starts up or the first weighted step has not begun.
+                indeterminate: InstallerController.installFraction === 0
                     && !InstallerController.installFinished
                 value: InstallerController.installFraction
                 from: 0
