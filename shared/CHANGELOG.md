@@ -18,6 +18,19 @@ change increases which part of the version.
 The history before 2026-11-10 comes from `git log`. It has the recipe
 schema only.
 
+## 2026-12-14: the backend contract in `shared/backend/`
+
+- Added: `backend/cases.json` and `backend/resolver.py`. The contract pins
+  how a frontend picks `daemon` or `legacy`: explicit variable, then
+  capture dir, then the fishermand flag, then the socket probe.
+  `socket_cases` pin the socket path rules.
+- `backend/README.md` (Markdown, not a contract file) and the `backend/`
+  section in `README.md` describe the tiers.
+- MINOR bump: new contract directory.
+
+Contracts version: `2.4.0`
+Contracts sha256: `2a38bdc3cf77ec25dc24b0757f47c4628b61b616e9d147335365d5507883c04f`
+
 ## 2026-12-11: the daemon keeps no unencrypted choice
 
 - Changed text: `flow/screens.yaml`, the `disk-passphrase` note. It says the

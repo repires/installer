@@ -26,6 +26,15 @@ the list that the GNOME frontend sends. A new frontend sends the list from
 `<etc>/bootc-installer/recipe.json`, and adds a test that fails when its copy
 of the list changes. See [account/README.md](account/README.md).
 
+## `backend/`
+
+Installer backend selection: `daemon` or `legacy`. `backend/resolver.py`
+is the reference. The tiers are: explicit variable, then capture dir, then
+the fishermand flag, then the socket probe. `tests/unit/test_shared_backend.py`
+runs each case in `backend/cases.json` against the reference. A frontend
+implements the same tiers in its own language and tests them against the
+same cases. See [backend/README.md](backend/README.md).
+
 ## `branding/`
 
 The product identity: name, id, hostname stem, URLs, artwork, and each line
