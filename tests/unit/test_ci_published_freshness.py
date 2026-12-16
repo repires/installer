@@ -110,6 +110,21 @@ def test_touches_mirrors_release_yml():
     for frontend in ("kde", "cosmic", "niri", "xfce", "pantheon"):
         assert pf.touches(frontend, ["fisherman"]) == ["fisherman"]
         assert pf.touches(frontend, ["fisherman-notes.md"]) == []
+    # CI plumbing is not a change to the GNOME app (#567: a publish-oci.yml
+    # gating change alone reported gnome stale).
+    assert pf.touches("gnome", [".github/workflows/publish-oci.yml"]) == []
+    # Walkthrough docs and screenshots under frontends/<name>/docs/ are not
+    # shipped in any Flatpak, so they must not report a frontend stale (#567).
+    for frontend in ("kde", "cosmic", "niri", "xfce", "pantheon"):
+        assert pf.touches(frontend, [f"frontends/{frontend}/docs/screenshots/wizard.png"]) == []
+        assert pf.touches(frontend, [f"frontends/{frontend}/docs/setup.md"]) == []
+        assert pf.touches(frontend, [f"frontends/{frontend}/main.qml"]) == [
+            f"frontends/{frontend}/main.qml"
+        ]
+    # Pantheon's manifest copies the same shared inputs as XFCE's (#567).
+    assert pf.touches("pantheon", ["shared/python/bootc_shared/_data.py"]) == [
+        "shared/python/bootc_shared/_data.py"
+    ]
 
 
 # ── verdicts ──────────────────────────────────────────────────────────────

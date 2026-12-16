@@ -77,7 +77,7 @@ APP_IDS = {name: row["app-id"] for name, row in _TABLE.items()}
 ARCHS = ("amd64", "arm64")
 
 _SUBJECT_SHA = re.compile(r"\bBuilt from ([0-9a-f]{40})\b")
-_GNOME_EXCLUDED = re.compile(r"^(frontends/|docs/|README\.md|[^/]+\.md$)")
+_GNOME_EXCLUDED = re.compile(r"^(frontends/|docs/|\.github/|README\.md|[^/]+\.md$)")
 # What a frontend's Flatpak is built from outside its own tree. The XFCE and
 # Pantheon manifests copy the bootc_shared package and the data files that the
 # package reads (shared/python/bootc_shared/_data.py, FILES), so a change
@@ -165,7 +165,14 @@ def touches(frontend: str, paths) -> list:
     if frontend == "gnome":
         return [p for p in paths if p and not _GNOME_EXCLUDED.match(p)]
     prefixes = (f"frontends/{frontend}/", *_SHARED_INPUTS.get(frontend, ()))
-    return [p for p in paths if p.startswith(prefixes) or p in _FISHERMAN_PIN]
+    # frontends/<name>/docs/ holds walkthrough docs and screenshots; no
+    # manifest ships it, so it is not a change to the Flatpak.
+    docs = f"frontends/{frontend}/docs/"
+    return [
+        p
+        for p in paths
+        if (p.startswith(prefixes) or p in _FISHERMAN_PIN) and not p.startswith(docs)
+    ]
 
 
 def served_images(frontend: str, images) -> tuple:
