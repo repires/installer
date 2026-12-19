@@ -92,6 +92,9 @@ workflows:
     '.github/workflows/screenshots-kde.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
+    '.github/workflows/screenshots-niri-gpu.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/upload-artifact@v7.0.2'
     '.github/workflows/screenshots-niri.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
