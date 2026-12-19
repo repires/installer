@@ -5,9 +5,11 @@ check from one command: `fisherman probe --json`. fisherman owns the schema
 and the rules: [`fisherman/docs/PROBE.md`](../../fisherman/docs/PROBE.md).
 This file says how a frontend runs the command and what it shows.
 
-KDE, COSMIC, Niri and XFCE can also use the daemon backend
-(`TUNA_INSTALLER_BACKEND`, see `frontends/kde/README.md`). On that backend
-they do not run this command. They call `io.tunaos.Fisherman.Probe` and
+KDE, COSMIC, Niri, XFCE and Pantheon can also use the daemon backend. KDE,
+COSMIC and Niri select it with `TUNA_INSTALLER_BACKEND` (see
+`frontends/kde/README.md`). XFCE and Pantheon select it with
+`--backend=daemon` or `BOOTC_INSTALLER_BACKEND=daemon`; their default is the
+command. On that backend they do not run this command. They call `io.tunaos.Fisherman.Probe` and
 `io.tunaos.Fisherman.Requirements` over Varlink. This page describes the
 command.
 
@@ -79,7 +81,7 @@ and must produce the same list.
 - **Requirements:** `system.unmet` lists `ram`, `cpu` and `uefi` in that
   order. If the list is not empty, show the `requirements_title` copy and one
   `requirements_<id>` line for each item (`shared/branding/copy-defaults.json`).
-  GNOME and XFCE block with a separate window for each item, and
+  GNOME, XFCE and Pantheon block with a separate window for each item, and
   `IGNORE_RAM` and `IGNORE_CPU` override it. KDE and COSMIC show the
   `requirements` step of `shared/flow/screens.yaml`. On that step, an unmet
   RAM or CPU item offers "Continue anyway". A boot without UEFI offers no
