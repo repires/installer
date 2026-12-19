@@ -38,6 +38,12 @@ for _ in $(seq 1 100); do
 done
 test -S "$XDG_RUNTIME_DIR/host-0"
 
+# Quickshell is spawned by niri and inherits only niri's environment, so
+# the backend variables must be set before niri starts.
+export TUNA_BACKEND=$niri_dir/installer/tuna-installer-niri
+export TUNA_FISHERMAN_SOCKET=$work/fsock/io.tunaos.Fisherman
+export TUNA_INSTALLER_BACKEND=daemon
+
 cat > "$work/niri.kdl" <<KDL
 spawn-at-startup "quickshell" "-p" "$niri_dir/ui/installer.qml"
 KDL
@@ -54,9 +60,6 @@ for _ in $(seq 1 200); do
 done
 test -n "$nested"
 export WAYLAND_DISPLAY=$nested
-export TUNA_BACKEND=$niri_dir/installer/tuna-installer-niri
-export TUNA_FISHERMAN_SOCKET=$work/fsock/io.tunaos.Fisherman
-export TUNA_INSTALLER_BACKEND=daemon
 
 sleep 15 # let Quickshell open the window
 for i in $(seq -w 1 "$pages"); do
