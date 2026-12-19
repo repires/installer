@@ -18,6 +18,16 @@ change increases which part of the version.
 The history before 2026-11-10 comes from `git log`. It has the recipe
 schema only.
 
+## 2026-12-19: flow screens: niri status
+
+- Changed: `flow/screens.yaml` marks the screens that the niri frontend now
+  renders (`try-or-install`, `prerelease`, `eula`, `rst`, `wipe-or-free`,
+  `recovery-key` with QR, `handoff`).
+- No schema, report field or frontend behaviour changes.
+
+Contracts version: `2.5.1`
+Contracts sha256: `9309ec4e4ada76a856ee36bf9c4ef29b3845643e1bc17c3b45185d56a8267ca7`
+
 ## 2026-12-19: fishermand enrols the recovery key and returns recoveryKey and luksNode
 
 - Changed (`flow/screens.yaml`, `flow/README.md`): on every encrypted
